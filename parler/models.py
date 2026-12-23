@@ -851,8 +851,13 @@ class TranslatableModelMixin:
         else:
             return default
 
-    def refresh_from_db(self, *args, **kwargs):
-        super().refresh_from_db(*args, **kwargs)
+    def refresh_from_db(self, using=None, fields=None, from_queryset=None):
+        super().refresh_from_db(using=using, fields=fields, from_queryset=from_queryset)
+        # Django also refreshes individual deferred fields on access. The
+        # translations may contain unsaved edits unrelated to those fields.
+        if fields is not None:
+            return
+
         _delete_cached_translations(self)
         if self._translations_cache:
             self._translations_cache.clear()

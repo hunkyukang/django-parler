@@ -313,6 +313,17 @@ class SafeTranslationGetterTests(AppTestCase):
 class RefreshFromDbTests(AppTestCase):
     """Tests for TranslatableModelMixin.refresh_from_db (lines 855-857)."""
 
+    def test_loading_deferred_field_preserves_unsaved_translation(self):
+        obj = SimpleModel.objects.language("en").create(shared="deferred", tr_title="Original")
+        obj = SimpleModel.objects.language("en").defer("shared").get(pk=obj.pk)
+        obj.tr_title = "Edited"
+
+        self.assertEqual(obj.shared, "deferred")
+        obj.save()
+
+        saved = SimpleModel.objects.language("en").get(pk=obj.pk)
+        self.assertEqual(saved.tr_title, "Edited")
+
     def test_refresh_clears_translation_cache(self):
         """refresh_from_db clears the _translations_cache (lines 855-857)."""
         obj = SimpleModel.objects.language("en").create(shared="rfd-test", tr_title="Original")
